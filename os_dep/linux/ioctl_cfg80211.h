@@ -215,6 +215,20 @@ bool rtw_cfg80211_is_connect_requested(_adapter *adapter);
 #define wdev_to_wiphy(w) ((w)->wiphy)
 #define ndev_to_wdev(n) ((n)->ieee80211_ptr)
 
+/* kernel >= 7.1: key/station cfg80211_ops callbacks and the new_sta/del_sta
+ * event helpers take a wireless_dev instead of a net_device */
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0))
+#define RTW_CFG80211_KEY_STA_DEV_PARAM struct wireless_dev *wdev
+#define RTW_CFG80211_KEY_STA_NDEV_DECL struct net_device *ndev = wdev_to_ndev(wdev);
+#define rtw_cfg80211_new_sta(ndev, mac, sinfo, gfp) cfg80211_new_sta(ndev_to_wdev(ndev), mac, sinfo, gfp)
+#define rtw_cfg80211_del_sta(ndev, mac, gfp) cfg80211_del_sta(ndev_to_wdev(ndev), mac, gfp)
+#else
+#define RTW_CFG80211_KEY_STA_DEV_PARAM struct net_device *ndev
+#define RTW_CFG80211_KEY_STA_NDEV_DECL
+#define rtw_cfg80211_new_sta(ndev, mac, sinfo, gfp) cfg80211_new_sta(ndev, mac, sinfo, gfp)
+#define rtw_cfg80211_del_sta(ndev, mac, gfp) cfg80211_del_sta(ndev, mac, gfp)
+#endif
+
 struct rtw_wiphy_data {
 	struct dvobj_priv *dvobj;
 
