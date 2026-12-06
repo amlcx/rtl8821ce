@@ -21,7 +21,43 @@
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 15, 0))
 	#include <net/ipx.h>
 #endif
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7, 2, 0))
 	#include <linux/atalk.h>
+#else
+	#include <linux/if_ether.h>
+/* linux 7.2 removed the AppleTalk stack, and with it the DDP and AARP
+ * header definitions that used to live in <linux/atalk.h> (only the uapi
+ * part is left, which has neither). The NAT25 bridge code below just
+ * rewrites addresses in those on-the-wire headers, so declare them here
+ * verbatim as the kernel used to */
+struct ddpehdr {
+	__be16	deh_len_hops;	/* lower 10 bits are length, next 4 - hops */
+	__be16	deh_sum;
+	__be16	deh_dnet;
+	__be16	deh_snet;
+	__u8	deh_dnode;
+	__u8	deh_snode;
+	__u8	deh_dport;
+	__u8	deh_sport;
+};
+
+struct elapaarp {
+	__be16	hw_type;
+	__be16	pa_type;
+	__u8	hw_len;
+	__u8	pa_len;
+#define AARP_PA_ALEN			4
+	__be16	function;
+	__u8	hw_src[ETH_ALEN];
+	__u8	pa_src_zero;
+	__be16	pa_src_net;
+	__u8	pa_src_node;
+	__u8	hw_dst[ETH_ALEN];
+	__u8	pa_dst_zero;
+	__be16	pa_dst_net;
+	__u8	pa_dst_node;
+} __attribute__ ((packed));
+#endif
 	#include <linux/udp.h>
 	#include <linux/if_pppox.h>
 #endif

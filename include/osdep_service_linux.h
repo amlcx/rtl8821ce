@@ -492,6 +492,21 @@ static inline void rtw_netif_carrier_off(struct net_device *pnetdev)
 	netif_carrier_off(pnetdev);
 }
 
+/* linux 7.2 removed strncpy(); open-code its exact semantics (copy at most
+ * len bytes, zero-pad what is left, and leave the result unterminated when
+ * src does not fit) so call sites behave the same on every kernel version */
+static inline char *rtw_strncpy(char *dst, const char *src, size_t len)
+{
+	size_t i;
+
+	for (i = 0; i < len && src[i] != '\0'; i++)
+		dst[i] = src[i];
+	if (i < len)
+		memset(dst + i, 0, len - i);
+
+	return dst;
+}
+
 static inline int rtw_merge_string(char *dst, int dst_len, const char *src1, const char *src2)
 {
 	int	len = 0;
